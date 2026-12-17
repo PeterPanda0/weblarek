@@ -4,7 +4,6 @@ import {
     IOrderRequest,
     IOrderResponse,
 } from "../../types";
-import { API_URL } from "../../utils/constants";
 
 export class LarekApi {
     private api: IApi;
@@ -14,10 +13,10 @@ export class LarekApi {
     }
 
     getProductList(): Promise<IProductListResponse> {
-        return this.api.get<IProductListResponse>(`${API_URL}/product/`);
+        return this.api.get<IProductListResponse>("/product/");
     }
 
     postOrder(order: IOrderRequest): Promise<IOrderResponse> {
-        return this.api.post<IOrderResponse>(`${API_URL}/order/`, order);
+        return this.api.post<IOrderResponse>("/order/", order);
     }
 }
