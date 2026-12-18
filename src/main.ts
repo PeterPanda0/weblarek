@@ -1,18 +1,17 @@
 import "./scss/styles.scss";
-import "./scss/styles.scss";
 
 import { Api } from "./components/base/Api";
 import { API_URL } from "./utils/constants";
 import { apiProducts } from "./utils/data";
 import { Products } from "./components/models/Products";
 import { Basket } from "./components/models/Basket";
-import { Order } from "./components/models/Order";
+import { Buyer } from "./components/models/Buyer";
 import { LarekApi } from "./components/models/LarekApi";
 import { TPayment } from "./types";
 
 const productsCatalog = new Products();
 const basket = new Basket();
-const order = new Order();
+const buyer = new Buyer();
 
 const apiClient = new Api(API_URL, {
     headers: { "Content-Type": "application/json" },
@@ -77,25 +76,25 @@ basket.clear();
 console.log("Корзина после очистки:", basket.getItems());
 console.log("Количество товаров после очистки:", basket.getTotalCount());
 
-console.log("\n=== Тестирование модели Order ===");
+console.log("\n=== Тестирование модели Buyer ===");
 
-console.log("Валидация пустых данных:", order.validate());
+console.log("Валидация пустых данных:", buyer.validate());
 
-order.setPayment("card" as TPayment);
-console.log("Валидация после установки только payment:", order.validate());
+buyer.setPayment("card" as TPayment);
+console.log("Валидация после установки только payment:", buyer.validate());
 
-order.setEmail("test@example.com");
-console.log("Валидация после установки payment и email:", order.validate());
+buyer.setEmail("test@example.com");
+console.log("Валидация после установки payment и email:", buyer.validate());
 
-order.setPhone("+7 (999) 123-45-67");
-order.setAddress("г. Москва, ул. Примерная, д. 1");
-console.log("Валидация после заполнения всех полей:", order.validate());
+buyer.setPhone("+7 (999) 123-45-67");
+buyer.setAddress("г. Москва, ул. Примерная, д. 1");
+console.log("Валидация после заполнения всех полей:", buyer.validate());
 
-console.log("Все данные покупателя:", order.getAll());
+console.log("Все данные покупателя:", buyer.getAll());
 
-order.clear();
-console.log("Данные покупателя после очистки:", order.getAll());
-console.log("Валидация после очистки:", order.validate());
+buyer.clear();
+console.log("Данные покупателя после очистки:", buyer.getAll());
+console.log("Валидация после очистки:", buyer.validate());
 
 console.log("\n=== Запрос к серверу ===");
 

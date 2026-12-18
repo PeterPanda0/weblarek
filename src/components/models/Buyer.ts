@@ -1,13 +1,13 @@
 import { IBuyer, TPayment, FormErrors } from "../../types";
 
-export class Order {
-    payment: TPayment | "";
-    email: string;
-    phone: string;
-    address: string;
+export class Buyer {
+    private payment: TPayment | null;
+    private email: string;
+    private phone: string;
+    private address: string;
 
     constructor() {
-        this.payment = "";
+        this.payment = null;
         this.email = "";
         this.phone = "";
         this.address = "";
@@ -31,7 +31,7 @@ export class Order {
 
     getAll(): IBuyer {
         return {
-            payment: this.payment as TPayment,
+            payment: this.payment,
             email: this.email,
             phone: this.phone,
             address: this.address,
@@ -39,7 +39,7 @@ export class Order {
     }
 
     clear(): void {
-        this.payment = "";
+        this.payment = null;
         this.email = "";
         this.phone = "";
         this.address = "";
@@ -48,16 +48,16 @@ export class Order {
     validate(): FormErrors {
         const errors: FormErrors = {};
 
-        if (this.payment === "") {
+        if (this.payment === null) {
             errors.payment = "Не выбран вид оплаты";
         }
-        if (this.email === "") {
+        if (!this.email.trim()) {
             errors.email = "Укажите емэйл";
         }
-        if (this.phone === "") {
+        if (!this.phone.trim()) {
             errors.phone = "Укажите телефон";
         }
-        if (this.address === "") {
+        if (!this.address.trim()) {
             errors.address = "Укажите адрес доставки";
         }
 

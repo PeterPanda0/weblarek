@@ -6,11 +6,7 @@ import {
 } from "../../types";
 
 export class LarekApi {
-    private api: IApi;
-
-    constructor(api: IApi) {
-        this.api = api;
-    }
+    constructor(private api: IApi) {}
 
     getProductList(): Promise<IProductListResponse> {
         return this.api.get<IProductListResponse>("/product/");

@@ -21,7 +21,7 @@ export interface IProduct {
 export type TPayment = "card" | "cash";
 
 export interface IBuyer {
-    payment: TPayment;
+    payment: TPayment | null;
     email: string;
     phone: string;
     address: string;
@@ -42,9 +42,9 @@ export interface IOrderResponse {
     total: number;
 }
 
-export type FormErrors = {
+export interface FormErrors {
     payment?: string;
     email?: string;
     phone?: string;
     address?: string;
-};
+}

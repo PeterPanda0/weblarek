@@ -1,8 +1,8 @@
 import { IProduct } from "../../types";
 
 export class Products {
-    items: IProduct[];
-    selected: IProduct | null;
+    private items: IProduct[];
+    private selected: IProduct | null;
 
     constructor() {
         this.items = [];
