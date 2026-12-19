@@ -80,7 +80,7 @@ console.log("\n=== Тестирование модели Buyer ===");
 
 console.log("Валидация пустых данных:", buyer.validate());
 
-buyer.setPayment("card" as TPayment);
+buyer.setPayment("card");
 console.log("Валидация после установки только payment:", buyer.validate());
 
 buyer.setEmail("test@example.com");

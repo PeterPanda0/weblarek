@@ -111,7 +111,7 @@ Presenter - презентер содержит основную логику п
 В файле `src/types/index.ts` определены следующие интерфейсы и типы для работы с данными приложения:
 
 - `IProduct` — интерфейс товара: `id` (string), `description` (string), `image` (string), `title` (string), `category` (string), `price` (number | null).
-- `IBuyer` — интерфейс данных покупателя: `payment` (TPayment), `email` (string), `phone` (string), `address` (string).
+- `IBuyer` — интерфейс данных покупателя: `payment` (TPayment | null), `email` (string), `phone` (string), `address` (string).
 - `TPayment` — тип, описывающий доступные виды оплаты: `'card' | 'cash'`.
 - `IProductListResponse` — тип объекта, принимаемого с сервера при запросе каталога: `{ total: number, items: IProduct[] }`.
 - `IOrderRequest` — тип объекта, отправляемого на сервер при оформлении заказа: расширяет `IBuyer`, добавляя `items` (string[], массив ID товаров) и `total` (number, общая стоимость).
