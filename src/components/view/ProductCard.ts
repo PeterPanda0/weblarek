@@ -1,12 +1,8 @@
-import { Card } from "../base/Card";
+import { ProductCardBase } from "../base/ProductCardBase";
 import { IProduct } from "../../types";
 
-export class ProductCard extends Card<IProduct> {
+export class ProductCard extends ProductCardBase<IProduct> {
     constructor(container: HTMLElement, actions?: Record<string, Function>) {
         super(container, actions);
-    }
-
-    set id(value: string) {
-        this.container.dataset.id = value;
     }
 }

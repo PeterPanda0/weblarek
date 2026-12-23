@@ -13,6 +13,7 @@ export class Basket extends Component<{ items: HTMLElement[]; total: number }> {
         this._total = container.querySelector(".basket__price");
 
         if (this._button) {
+            this._button.disabled = true;
             this._button.addEventListener("click", () => {
                 if (actions?.onClick) {
                     actions.onClick();

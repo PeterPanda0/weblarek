@@ -209,20 +209,29 @@ Presenter - презентер содержит основную логику п
 
 #### Класс Card
 
-Абстрактный родительский класс для всех типов карточек товаров. Наследуется от `Component<T>`.
+Абстрактный базовый класс для всех типов карточек товаров. Наследуется от `Component<T>`. Содержит только общие для всех карточек поля.
 
-- **Назначение:** Базовое отображение информации о товаре (заголовок, изображение, категория, цена).
+- **Назначение:** Базовое отображение заголовка и цены товара.
 - **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
 - **Поля:**
     - `protected _title: HTMLElement | null` — элемент заголовка.
-    - `protected _image: HTMLImageElement | null` — элемент изображения.
-    - `protected _category: HTMLElement | null` — элемент категории.
     - `protected _price: HTMLElement | null` — элемент цены.
 - **Методы:**
     - `set title(value: string): void` — обновляет заголовок.
-    - `set image(value: string): void` — обновляет изображение (путь формируется через `CDN_URL`).
-    - `set category(value: string | null): void` — обновляет категорию и её CSS-модификатор.
     - `set price(value: number | null): void` — обновляет цену (если `null`, выводит «Бесценно»).
+
+#### Класс ProductCardBase
+
+Абстрактный промежуточный класс для карточек с категорией и изображением (ProductCard и ProductPreview). Наследуется от `Card<T>`.
+
+- **Назначение:** Отображение изображения и категории товара.
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _image: HTMLImageElement | null` — элемент изображения.
+    - `protected _category: HTMLElement | null` — элемент категории.
+- **Методы:**
+    - `set image(value: string): void` — обновляет изображение (путь формируется через `CDN_URL`).
+    - `set category(value: string | null): void` — обновляет категорию и её CSS-модификатор (использует `categoryMap` из `constants.ts`).
 
 #### Класс Form
 
@@ -239,7 +248,6 @@ Presenter - презентер содержит основную логику п
     - `set errors(value: string): void` — отображает текст ошибок.
     - `protected getInputValue(name: string): string` — возвращает значение поля по имени.
     - `protected setInputValue(name: string, value: string): void` — устанавливает значение поля.
-    - `protected clearInputs(): void` — очищает все поля формы.
 
 #### Класс Modal
 
@@ -256,14 +264,25 @@ Presenter - презентер содержит основную логику п
 
 ### Компоненты представления
 
+#### Класс Header
+
+Отображает шапку сайта с кнопкой корзины и счётчиком товаров. Наследуется от `Component<{ counter: number }>`.
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _basket: HTMLElement | null` — кнопка корзины.
+    - `protected _counter: HTMLElement | null` — элемент счётчика товаров.
+- **Методы:**
+    - `set counter(value: number): void` — обновляет счётчик товаров.
+- **События:** при нажатии на кнопку корзины вызывается `actions.onBasketClick`.
+
 #### Класс ProductCard
 
 Наследует `Card<IProduct>`. Отображает карточку товара в общем каталоге (элемент `<button>`).
 
 - **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
 - **Поля:** нет дополнительных полей.
-- **Методы:**
-    - `set id(value: string): void` — сохраняет идентификатор товара в `dataset.id` контейнера.
+- **Методы:** нет дополнительных методов.
 - **События:** при клике на карточку вызывается `actions.onClick`.
 
 #### Класс ProductPreview
@@ -316,7 +335,6 @@ Presenter - презентер содержит основную логику п
 - **Методы:**
     - `set payment(value: TPayment | ''): void` — выделяет выбранную кнопку оплаты (модификатор `button_alt-active`).
     - `set address(value: string): void` — устанавливает значение поля адреса.
-    - `clear(): void` — сбрасывает все кнопки и очищает поля.
 - **События:** при выборе способа оплаты и вводе адреса вызывается `actions.onChange`, при отправке формы — `actions.onSubmit`.
 
 #### Класс ContactsForm
@@ -357,6 +375,7 @@ Presenter - презентер содержит основную логику п
 ### События Презентера (обрабатываются в `main.ts`)
 
 - `product:select` — пользователь кликнул на карточку товара в каталоге (передаёт `{ id: string }`).
+- `preview:click` — пользователь нажал кнопку действия в просмотре товара (добавить/удалить из корзины).
 - `basket:open` — пользователь нажал на иконку корзины в шапке.
 - `order:open` — пользователь нажал кнопку «Оформить» в корзине.
 - `order:submit:step1` — пользователь отправил форму первого шага (способ оплаты и адрес).

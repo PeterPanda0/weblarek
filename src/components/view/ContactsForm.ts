@@ -12,8 +12,4 @@ export class ContactsForm extends Form<{ email: string; phone: string }> {
     set phone(value: string) {
         this.setInputValue("phone", value);
     }
-
-    clear(): void {
-        this.clearInputs();
-    }
 }

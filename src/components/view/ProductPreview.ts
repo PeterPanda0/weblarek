@@ -1,7 +1,7 @@
-import { Card } from "../base/Card";
+import { ProductCardBase } from "../base/ProductCardBase";
 import { IProduct } from "../../types";
 
-export class ProductPreview extends Card<IProduct> {
+export class ProductPreview extends ProductCardBase<IProduct> {
     protected _description: HTMLElement | null;
     protected _button: HTMLButtonElement | null;
 

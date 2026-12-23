@@ -15,7 +15,8 @@ import { Basket as BasketView } from "./components/view/Basket";
 import { OrderForm } from "./components/view/OrderForm";
 import { ContactsForm } from "./components/view/ContactsForm";
 import { Success } from "./components/view/Success";
-import { IProduct, TPayment } from "./types";
+import { Header } from "./components/view/Header";
+import { TPayment } from "./types";
 
 const events = new EventEmitter();
 
@@ -28,15 +29,8 @@ const apiClient = new Api(API_URL, {
 });
 const larekApi = new LarekApi(apiClient);
 
-const modal = new Modal(document.getElementById("modal-container")!, {
-    onClose: () => events.emit("modal:close"),
-});
-
 const gallery = document.querySelector(".gallery") as HTMLElement;
-const basketIcon = document.querySelector(".header__basket") as HTMLElement;
-const basketCounter = document.querySelector(
-    ".header__basket-counter",
-) as HTMLElement;
+const headerElement = document.querySelector(".header") as HTMLElement;
 
 const productCardTemplate = document.getElementById(
     "card-catalog",
@@ -58,21 +52,66 @@ const successTemplate = document.getElementById(
     "success",
 ) as HTMLTemplateElement;
 
-let isBasketOpen = false;
+const modal = new Modal(document.getElementById("modal-container")!, {
+    onClose: () => events.emit("modal:close"),
+});
 
-function validateOrderForm(form: OrderForm) {
-    const errors = buyer.validate();
-    const isValid = !errors.payment && !errors.address;
-    form.valid = isValid;
-    form.errors = [errors.payment, errors.address].filter(Boolean).join("; ");
-}
+const header = new Header(headerElement, {
+    onBasketClick: () => events.emit("basket:open"),
+});
 
-function validateContactsForm(form: ContactsForm) {
-    const errors = buyer.validate();
-    const isValid = !errors.email && !errors.phone;
-    form.valid = isValid;
-    form.errors = [errors.email, errors.phone].filter(Boolean).join("; ");
-}
+const productPreview = new ProductPreview(
+    productPreviewTemplate.content.firstElementChild!.cloneNode(
+        true,
+    ) as HTMLElement,
+    {
+        onClickButton: () => events.emit("preview:click"),
+    },
+);
+
+const basketView = new BasketView(
+    basketTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement,
+    {
+        onClick: () => events.emit("order:open"),
+    },
+);
+
+const orderForm = new OrderForm(
+    orderFormTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement,
+    {
+        onChange: (data: { field: string; value: string }) => {
+            if (data.field === "payment") {
+                buyer.setPayment(data.value as TPayment);
+            } else if (data.field === "address") {
+                buyer.setAddress(data.value);
+            }
+        },
+        onSubmit: () => events.emit("order:submit:step1"),
+    },
+);
+
+const contactsForm = new ContactsForm(
+    contactsFormTemplate.content.firstElementChild!.cloneNode(
+        true,
+    ) as HTMLElement,
+    {
+        onChange: (data: { field: string; value: string }) => {
+            if (data.field === "email") {
+                buyer.setEmail(data.value);
+            } else if (data.field === "phone") {
+                buyer.setPhone(data.value);
+            }
+        },
+        onSubmit: () => events.emit("order:submit:step2"),
+    },
+);
+
+const success = new Success(
+    successTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement,
+    {
+        onClick: () => modal.close(),
+    },
+);
 
 events.on("products:changed", () => {
     const items = productsCatalog.getItems();
@@ -97,25 +136,9 @@ events.on("product:select", (data: { id: string }) => {
     }
 });
 
-events.on("product:selected", (data: { product: IProduct | null }) => {
-    if (!data.product) return;
-
-    const product = data.product;
-    const preview = new ProductPreview(
-        productPreviewTemplate.content.firstElementChild!.cloneNode(
-            true,
-        ) as HTMLElement,
-        {
-            onClickButton: () => {
-                if (basketModel.has(product.id)) {
-                    basketModel.removeItem(product.id);
-                } else {
-                    basketModel.addItem(product);
-                }
-                modal.close();
-            },
-        },
-    );
+events.on("product:selected", () => {
+    const product = productsCatalog.getSelected();
+    if (!product) return;
 
     const isInBasket = basketModel.has(product.id);
     const buttonText = !product.price
@@ -124,66 +147,31 @@ events.on("product:selected", (data: { product: IProduct | null }) => {
           ? "Удалить из корзины"
           : "В корзину";
 
-    preview.buttonText = buttonText;
-    preview.buttonDisabled = !product.price;
+    productPreview.title = product.title;
+    productPreview.image = product.image;
+    productPreview.category = product.category;
+    productPreview.price = product.price;
+    productPreview.description = product.description;
+    productPreview.buttonText = buttonText;
+    productPreview.buttonDisabled = !product.price;
 
-    modal.open(preview.render(product));
+    modal.open(productPreview.render());
+});
+
+events.on("preview:click", () => {
+    const product = productsCatalog.getSelected();
+    if (!product) return;
+
+    if (basketModel.has(product.id)) {
+        basketModel.removeItem(product.id);
+    } else {
+        basketModel.addItem(product);
+    }
+    modal.close();
 });
 
 events.on("basket:changed", () => {
-    basketCounter.textContent = String(basketModel.getTotalCount());
-
-    if (isBasketOpen) {
-        const basketView = new BasketView(
-            basketTemplate.content.firstElementChild!.cloneNode(
-                true,
-            ) as HTMLElement,
-            {
-                onClick: () => events.emit("order:open"),
-            },
-        );
-
-        const items = basketModel.getItems();
-        const basketItems = items.map((item, index) => {
-            const basketItem = new BasketItem(
-                basketItemTemplate.content.firstElementChild!.cloneNode(
-                    true,
-                ) as HTMLElement,
-                {
-                    onClickDelete: () => basketModel.removeItem(item.id),
-                },
-            );
-            basketItem.index = index + 1;
-            return basketItem.render(item);
-        });
-
-        basketView.items = basketItems;
-        basketView.total = basketModel.getTotalPrice();
-
-        modal.open(
-            basketView.render({
-                items: basketItems,
-                total: basketModel.getTotalPrice(),
-            }),
-        );
-    }
-});
-
-basketIcon.addEventListener("click", () => {
-    events.emit("basket:open");
-});
-
-events.on("basket:open", () => {
-    isBasketOpen = true;
-
-    const basketView = new BasketView(
-        basketTemplate.content.firstElementChild!.cloneNode(
-            true,
-        ) as HTMLElement,
-        {
-            onClick: () => events.emit("order:open"),
-        },
-    );
+    header.counter = basketModel.getTotalCount();
 
     const items = basketModel.getItems();
     const basketItems = items.map((item, index) => {
@@ -201,67 +189,47 @@ events.on("basket:open", () => {
 
     basketView.items = basketItems;
     basketView.total = basketModel.getTotalPrice();
+    basketView.render();
+});
 
-    modal.open(
-        basketView.render({
-            items: basketItems,
-            total: basketModel.getTotalPrice(),
-        }),
-    );
+events.on("basket:open", () => {
+    modal.open(basketView.render());
 });
 
 events.on("order:open", () => {
-    isBasketOpen = false;
+    modal.open(orderForm.render());
+});
 
-    const orderForm = new OrderForm(
-        orderFormTemplate.content.firstElementChild!.cloneNode(
-            true,
-        ) as HTMLElement,
-        {
-            onChange: (data: { field: string; value: string }) => {
-                if (data.field === "payment") {
-                    buyer.setPayment(data.value as TPayment);
-                } else if (data.field === "address") {
-                    buyer.setAddress(data.value);
-                }
-                validateOrderForm(orderForm);
-            },
-            onSubmit: () => events.emit("order:submit:step1"),
-        },
-    );
+events.on("buyer:changed", () => {
+    const buyerData = buyer.getAll();
+    const errors = buyer.validate();
 
-    modal.open(orderForm.render({ payment: "", address: "" }));
-    validateOrderForm(orderForm);
+    orderForm.payment = (buyerData.payment ?? "") as TPayment | "";
+    orderForm.address = buyerData.address;
+    orderForm.valid = !errors.payment && !errors.address;
+    orderForm.errors = [errors.payment, errors.address]
+        .filter(Boolean)
+        .join("; ");
+
+    contactsForm.email = buyerData.email;
+    contactsForm.phone = buyerData.phone;
+    contactsForm.valid = !errors.email && !errors.phone;
+    contactsForm.errors = [errors.email, errors.phone]
+        .filter(Boolean)
+        .join("; ");
 });
 
 events.on("order:submit:step1", () => {
-    const contactsForm = new ContactsForm(
-        contactsFormTemplate.content.firstElementChild!.cloneNode(
-            true,
-        ) as HTMLElement,
-        {
-            onChange: (data: { field: string; value: string }) => {
-                if (data.field === "email") {
-                    buyer.setEmail(data.value);
-                } else if (data.field === "phone") {
-                    buyer.setPhone(data.value);
-                }
-                validateContactsForm(contactsForm);
-            },
-            onSubmit: () => events.emit("order:submit:step2"),
-        },
-    );
-
-    modal.open(contactsForm.render({ email: "", phone: "" }));
-    validateContactsForm(contactsForm);
+    modal.open(contactsForm.render());
 });
 
 events.on("order:submit:step2", () => {
+    const buyerData = buyer.getAll();
     const orderData = {
-        payment: buyer.getAll().payment,
-        email: buyer.getAll().email,
-        phone: buyer.getAll().phone,
-        address: buyer.getAll().address,
+        payment: buyerData.payment,
+        email: buyerData.email,
+        phone: buyerData.phone,
+        address: buyerData.address,
         items: basketModel.getItems().map((item) => item.id),
         total: basketModel.getTotalPrice(),
     };
@@ -272,16 +240,8 @@ events.on("order:submit:step2", () => {
             basketModel.clear();
             buyer.clear();
 
-            const success = new Success(
-                successTemplate.content.firstElementChild!.cloneNode(
-                    true,
-                ) as HTMLElement,
-                {
-                    onClick: () => modal.close(),
-                },
-            );
-
-            modal.open(success.render({ total: response.total }));
+            success.total = response.total;
+            modal.open(success.render());
         })
         .catch((error) => {
             console.error("Ошибка при оформлении заказа:", error);
@@ -289,7 +249,6 @@ events.on("order:submit:step2", () => {
 });
 
 events.on("modal:close", () => {
-    isBasketOpen = false;
     productsCatalog.setSelected(null);
 });
 

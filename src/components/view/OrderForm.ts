@@ -16,11 +16,6 @@ export class OrderForm extends Form<{
 
         this._paymentButtons.forEach((button) => {
             button.addEventListener("click", () => {
-                this._paymentButtons.forEach((btn) =>
-                    btn.classList.remove("button_alt-active"),
-                );
-                button.classList.add("button_alt-active");
-
                 if (actions?.onChange) {
                     actions.onChange({ field: "payment", value: button.name });
                 }
@@ -30,22 +25,11 @@ export class OrderForm extends Form<{
 
     set payment(value: TPayment | "") {
         this._paymentButtons.forEach((button) => {
-            if (button.name === value) {
-                button.classList.add("button_alt-active");
-            } else {
-                button.classList.remove("button_alt-active");
-            }
+            button.classList.toggle("button_alt-active", button.name === value);
         });
     }
 
     set address(value: string) {
         this.setInputValue("address", value);
-    }
-
-    clear(): void {
-        this._paymentButtons.forEach((button) =>
-            button.classList.remove("button_alt-active"),
-        );
-        this.clearInputs();
     }
 }

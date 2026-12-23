@@ -51,10 +51,4 @@ export abstract class Form<T> extends Component<T> {
             input.value = value;
         }
     }
-
-    protected clearInputs(): void {
-        this._inputs.forEach((input) => {
-            input.value = "";
-        });
-    }
 }
