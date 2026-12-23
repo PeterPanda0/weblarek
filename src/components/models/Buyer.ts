@@ -1,4 +1,5 @@
 import { IBuyer, TPayment, FormErrors } from "../../types";
+import { EventEmitter } from "../base/Events";
 
 export class Buyer {
     private payment: TPayment | null;
@@ -6,7 +7,7 @@ export class Buyer {
     private phone: string;
     private address: string;
 
-    constructor() {
+    constructor(private events: EventEmitter) {
         this.payment = null;
         this.email = "";
         this.phone = "";
@@ -15,18 +16,22 @@ export class Buyer {
 
     setPayment(value: TPayment): void {
         this.payment = value;
+        this.events.emit("buyer:changed", { field: "payment", value });
     }
 
     setEmail(value: string): void {
         this.email = value;
+        this.events.emit("buyer:changed", { field: "email", value });
     }
 
     setPhone(value: string): void {
         this.phone = value;
+        this.events.emit("buyer:changed", { field: "phone", value });
     }
 
     setAddress(value: string): void {
         this.address = value;
+        this.events.emit("buyer:changed", { field: "address", value });
     }
 
     getAll(): IBuyer {
@@ -43,6 +48,7 @@ export class Buyer {
         this.email = "";
         this.phone = "";
         this.address = "";
+        this.events.emit("buyer:changed");
     }
 
     validate(): FormErrors {

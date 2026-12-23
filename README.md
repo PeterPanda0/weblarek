@@ -7,6 +7,10 @@
 - src/ — исходные файлы проекта
 - src/components/ — папка с JS компонентами
 - src/components/base/ — папка с базовым кодом
+- src/components/models/ — папка с моделями данных
+- src/components/api/ — папка со слоем коммуникации
+- src/components/view/ — папка с компонентами представления
+- src/types/ — папка с типами TypeScript
 
 Важные файлы:
 
@@ -124,13 +128,16 @@ Presenter - презентер содержит основную логику п
 
 ### Класс Products
 
-Назначение: Хранение массива всех доступных товаров и текущего выбранного товара для подробного отображения.
-Конструктор: `constructor()` (без параметров).
-Поля:
+**Назначение:** Хранение массива всех доступных товаров и текущего выбранного товара для подробного отображения.
+**Конструктор:** `constructor()` (без параметров).
+
+#### Поля:
 
 - `private items: IProduct[]` — массив всех товаров.
 - `private selected: IProduct | null` — товар, выбранный для подробного отображения.
-  Методы:
+
+#### Методы:
+
 - `setItems(items: IProduct[]): void` — сохраняет массив товаров.
 - `getItems(): IProduct[]` — возвращает массив всех товаров.
 - `getItem(id: string): IProduct | undefined` — возвращает один товар по его ID.
@@ -139,12 +146,15 @@ Presenter - презентер содержит основную логику п
 
 ### Класс Basket
 
-Назначение: Хранение товаров, выбранных покупателем для покупки.
-Конструктор: `constructor()` (без параметров).
-Поля:
+**Назначение:** Хранение товаров, выбранных покупателем для покупки.
+**Конструктор:** `constructor()` (без параметров).
+
+#### Поля:
 
 - `private items: IProduct[]` — массив товаров в корзине.
-  Методы:
+
+#### Методы:
+
 - `getItems(): IProduct[]` — возвращает массив товаров в корзине.
 - `addItem(item: IProduct): void` — добавляет товар в корзину (если его там еще нет).
 - `removeItem(id: string): void` — удаляет товар из корзины по ID.
@@ -155,15 +165,18 @@ Presenter - презентер содержит основную логику п
 
 ### Класс Buyer
 
-Назначение: Хранение и валидация данных покупателя, вводимых при оформлении заказа.
-Конструктор: `constructor()` (без параметров).
-Поля:
+**Назначение:** Хранение и валидация данных покупателя, вводимых при оформлении заказа.
+**Конструктор:** `constructor()` (без параметров).
+
+#### Поля:
 
 - `private payment: TPayment | null` — выбранный способ оплаты (null, если не выбран).
 - `private email: string` — электронная почта.
 - `private phone: string` — номер телефона.
 - `private address: string` — адрес доставки.
-  Методы:
+
+#### Методы:
+
 - `setPayment(value: TPayment): void` — устанавливает способ оплаты.
 - `setEmail(value: string): void` — устанавливает email.
 - `setPhone(value: string): void` — устанавливает телефон.
@@ -176,11 +189,188 @@ Presenter - презентер содержит основную логику п
 
 ### Класс LarekApi
 
-Назначение: Взаимодействие с сервером API для получения каталога и отправки заказов. Реализован через композицию с базовым классом Api, что обеспечивает инверсию зависимостей.
-Конструктор: `constructor(private api: IApi)` — принимает экземпляр, реализующий интерфейс IApi. Поле `api` объявлено через параметр конструктора.
-Поля:
+**Назначение:** Взаимодействие с сервером API для получения каталога и отправки заказов. Реализован через композицию с базовым классом Api, что обеспечивает инверсию зависимостей.
+**Конструктор:** `constructor(private api: IApi)` — принимает экземпляр, реализующий интерфейс IApi. Поле `api` объявлено через параметр конструктора.
+
+#### Поля:
 
 - `private api: IApi` — экземпляр базового класса для выполнения запросов.
-  Методы:
+
+#### Методы:
+
 - `getProductList(): Promise<IProductListResponse>` — выполняет GET-запрос на эндпоинт `/product/` и возвращает объект с массивом товаров.
 - `postOrder(order: IOrderRequest): Promise<IOrderResponse>` — выполняет POST-запрос на эндпоинт `/order/`, передавая данные заказа, и возвращает подтверждение покупки.
+
+## Слой представления (View)
+
+Классы, отвечающие за отображение данных и взаимодействие с пользователем. Они не хранят бизнес-логику и данные, а только обновляют DOM и генерируют события о действиях пользователя. Все DOM-элементы находятся в полях класса и кэшируются в конструкторе.
+
+### Базовые классы View
+
+#### Класс Card
+
+Абстрактный родительский класс для всех типов карточек товаров. Наследуется от `Component<T>`.
+
+- **Назначение:** Базовое отображение информации о товаре (заголовок, изображение, категория, цена).
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _title: HTMLElement | null` — элемент заголовка.
+    - `protected _image: HTMLImageElement | null` — элемент изображения.
+    - `protected _category: HTMLElement | null` — элемент категории.
+    - `protected _price: HTMLElement | null` — элемент цены.
+- **Методы:**
+    - `set title(value: string): void` — обновляет заголовок.
+    - `set image(value: string): void` — обновляет изображение (путь формируется через `CDN_URL`).
+    - `set category(value: string | null): void` — обновляет категорию и её CSS-модификатор.
+    - `set price(value: number | null): void` — обновляет цену (если `null`, выводит «Бесценно»).
+
+#### Класс Form
+
+Абстрактный родительский класс для форм ввода данных. Наследуется от `Component<T>`.
+
+- **Назначение:** Управление состоянием формы, валидация и генерация событий при вводе и отправке.
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _submit: HTMLButtonElement | null` — кнопка отправки формы.
+    - `protected _errors: HTMLElement | null` — блок для вывода ошибок.
+    - `protected _inputs: HTMLInputElement[]` — массив полей ввода.
+- **Методы:**
+    - `set valid(value: boolean): void` — управляет состоянием кнопки (активна/деактивирована).
+    - `set errors(value: string): void` — отображает текст ошибок.
+    - `protected getInputValue(name: string): string` — возвращает значение поля по имени.
+    - `protected setInputValue(name: string, value: string): void` — устанавливает значение поля.
+    - `protected clearInputs(): void` — очищает все поля формы.
+
+#### Класс Modal
+
+Самостоятельный класс для управления модальным окном (не имеет наследников). Наследуется от `Component<{}>`.
+
+- **Назначение:** Открытие, закрытие и управление видимостью модального окна.
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _closeButton: HTMLButtonElement | null` — кнопка закрытия (крестик).
+    - `protected _content: HTMLElement | null` — контейнер содержимого модального окна.
+- **Методы:**
+    - `open(content: HTMLElement): void` — открывает модальное окно, добавляя класс `modal_active`, и вставляет содержимое.
+    - `close(): void` — закрывает модальное окно, удаляя класс `modal_active` и очищая содержимое.
+
+### Компоненты представления
+
+#### Класс ProductCard
+
+Наследует `Card<IProduct>`. Отображает карточку товара в общем каталоге (элемент `<button>`).
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:** нет дополнительных полей.
+- **Методы:**
+    - `set id(value: string): void` — сохраняет идентификатор товара в `dataset.id` контейнера.
+- **События:** при клике на карточку вызывается `actions.onClick`.
+
+#### Класс ProductPreview
+
+Наследует `Card<IProduct>`. Отображает детальную информацию о товаре в модальном окне (элемент `<div>`).
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _description: HTMLElement | null` — элемент описания товара.
+    - `protected _button: HTMLButtonElement | null` — кнопка действия («В корзину» / «Удалить из корзины» / «Недоступно»).
+- **Методы:**
+    - `set description(value: string): void` — обновляет описание.
+    - `set buttonText(value: string): void` — обновляет текст кнопки.
+    - `set buttonDisabled(value: boolean): void` — управляет состоянием кнопки.
+- **События:** при нажатии кнопки вызывается `actions.onClickButton`.
+
+#### Класс BasketItem
+
+Наследует `Card<IProduct>`. Отображает товар в списке корзины (элемент `<li>`).
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _index: HTMLElement | null` — элемент с порядковым номером.
+    - `protected _deleteButton: HTMLButtonElement | null` — кнопка удаления товара.
+- **Методы:**
+    - `set index(value: number): void` — обновляет порядковый номер.
+- **События:** при нажатии кнопки удаления вызывается `actions.onClickDelete`.
+
+#### Класс Basket
+
+Отображает содержимое корзины (список товаров, общую стоимость, кнопку оформления). Наследуется от `Component<{ items: HTMLElement[]; total: number }>`.
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _list: HTMLElement | null` — контейнер списка товаров.
+    - `protected _button: HTMLButtonElement | null` — кнопка «Оформить».
+    - `protected _total: HTMLElement | null` — элемент общей стоимости.
+- **Методы:**
+    - `set items(value: HTMLElement[]): void` — заполняет список товаров. Если список пуст, деактивирует кнопку, обнуляет сумму и выводит «Корзина пуста».
+    - `set total(value: number): void` — обновляет общую стоимость.
+- **События:** при нажатии кнопки «Оформить» вызывается `actions.onClick`.
+
+#### Класс OrderForm
+
+Наследует `Form<{ payment: TPayment | ''; address: string }>`. Форма первого шага оформления (способ оплаты и адрес).
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _paymentButtons: NodeListOf<HTMLButtonElement>` — кнопки выбора способа оплаты.
+- **Методы:**
+    - `set payment(value: TPayment | ''): void` — выделяет выбранную кнопку оплаты (модификатор `button_alt-active`).
+    - `set address(value: string): void` — устанавливает значение поля адреса.
+    - `clear(): void` — сбрасывает все кнопки и очищает поля.
+- **События:** при выборе способа оплаты и вводе адреса вызывается `actions.onChange`, при отправке формы — `actions.onSubmit`.
+
+#### Класс ContactsForm
+
+Наследует `Form<{ email: string; phone: string }>`. Форма второго шага оформления (email и телефон).
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:** нет дополнительных полей.
+- **Методы:**
+    - `set email(value: string): void` — устанавливает значение поля email.
+    - `set phone(value: string): void` — устанавливает значение поля телефона.
+    - `clear(): void` — очищает все поля.
+- **События:** при вводе данных вызывается `actions.onChange`, при отправке формы — `actions.onSubmit`.
+
+#### Класс Success
+
+Отображает сообщение об успешном оформлении заказа. Наследуется от `Component<{ total: number }>`.
+
+- **Конструктор:** `constructor(container: HTMLElement, actions?: Record<string, Function>)`
+- **Поля:**
+    - `protected _description: HTMLElement | null` — элемент с текстом о списанной сумме.
+    - `protected _button: HTMLButtonElement | null` — кнопка закрытия.
+- **Методы:**
+    - `set total(value: number): void` — обновляет текст «Списано N синапсов».
+- **События:** при нажатии кнопки закрытия вызывается `actions.onClick`.
+
+## События приложения
+
+Взаимодействие между слоями осуществляется через брокер событий (`EventEmitter`). Ниже приведён список всех событий, генерируемых в приложении.
+
+### События Моделей данных
+
+- `products:changed` — генерируется при обновлении массива товаров в каталоге (метод `setItems`).
+- `product:selected` — генерируется при выборе товара для подробного просмотра (метод `setSelected`), передаёт объект `{ product: IProduct | null }`.
+- `basket:changed` — генерируется при добавлении, удалении или очистке корзины (методы `addItem`, `removeItem`, `clear`).
+- `buyer:changed` — генерируется при изменении любого поля данных покупателя (методы `setPayment`, `setEmail`, `setPhone`, `setAddress`) или очистке формы (метод `clear`). При изменении поля передаёт объект `{ field: string, value: string }`.
+
+### События Презентера (обрабатываются в `main.ts`)
+
+- `product:select` — пользователь кликнул на карточку товара в каталоге (передаёт `{ id: string }`).
+- `basket:open` — пользователь нажал на иконку корзины в шапке.
+- `order:open` — пользователь нажал кнопку «Оформить» в корзине.
+- `order:submit:step1` — пользователь отправил форму первого шага (способ оплаты и адрес).
+- `order:submit:step2` — пользователь отправил форму второго шага (email и телефон) и нажал «Оплатить».
+- `modal:close` — пользователь закрыл модальное окно (клик по крестику или по затемнению).
+
+### Обработчики действий в компонентах View
+
+Действия пользователя в компонентах представления передаются через объект `actions`, полученный в конструкторе, а не через события брокера:
+
+- `onClick` — клик по карточке товара в каталоге (`ProductCard`).
+- `onClickButton` — нажатие кнопки действия в просмотре товара (`ProductPreview`).
+- `onClickDelete` — нажатие кнопки удаления в корзине (`BasketItem`).
+- `onClick` — нажатие кнопки «Оформить» в корзине (`Basket`) или кнопки закрытия в окне успеха (`Success`).
+- `onChange` — изменение значения в форме (`OrderForm`, `ContactsForm`), передаёт `{ field: string, value: string }`.
+- `onSubmit` — отправка формы (`OrderForm`, `ContactsForm`).
+- `onClose` — закрытие модального окна (`Modal`).
